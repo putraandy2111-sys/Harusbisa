@@ -1,9 +1,10 @@
-'use client';
+"use client";
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { DEMO_USER, SESSION_KEY } from '../../lib/constants';
 import Navbar from '../components/Navbar';
+import supabase from '../../lib/supabaseClient';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -18,16 +19,36 @@ export default function LoginPage() {
     }
   }, [router]);
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (email.trim() === DEMO_USER.email && password === DEMO_USER.password) {
+    setMessage('Menghubungkan ke server...');
+
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (error) {
+        // fallback to demo user if credentials match
+        if (email.trim() === DEMO_USER.email && password === DEMO_USER.password) {
+          window.localStorage.setItem(SESSION_KEY, 'active');
+          setMessage('Login demo berhasil. Mengarahkan ke halaman kasir...');
+          setTimeout(() => router.push('/kasir'), 300);
+          return;
+        }
+
+        setMessage('Gagal masuk: ' + error.message + '. Gunakan akun demo jika perlu.');
+        return;
+      }
+
+      // on success
       window.localStorage.setItem(SESSION_KEY, 'active');
       setMessage('Login berhasil. Mengarahkan ke halaman kasir...');
       setTimeout(() => router.push('/kasir'), 300);
-      return;
+    } catch (err: any) {
+      setMessage('Terjadi kesalahan saat login. Gunakan akun demo.');
     }
-
-    setMessage('Email atau kata sandi salah. Gunakan akun demo yang tertera di bawah.');
   };
 
   return (
