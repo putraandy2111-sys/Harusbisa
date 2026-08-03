@@ -13,6 +13,7 @@ export default function KasirPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [paidAmount, setPaidAmount] = useState(0);
+  const [paidAmountInput, setPaidAmountInput] = useState('0');
   const [message, setMessage] = useState('');
 
   useEffect(() => {
@@ -56,8 +57,9 @@ export default function KasirPage() {
 
   const totalWithPpn = useMemo(() => cartTotal + ppnAmount, [cartTotal, ppnAmount]);
 
-  const change = Math.max(0, paidAmount - totalWithPpn);
-  const canSave = cart.length > 0 && paidAmount >= totalWithPpn;
+  const effectivePaidAmount = paidAmountInput.trim() === '' ? 0 : Number(paidAmountInput);
+  const change = Math.max(0, effectivePaidAmount - totalWithPpn);
+  const canSave = cart.length > 0 && effectivePaidAmount >= totalWithPpn;
 
   const addToCart = (product: Product) => {
     if (product.stock <= 0) {
@@ -101,8 +103,16 @@ export default function KasirPage() {
     setCart((current) => current.filter((item) => item.productId !== productId));
   };
 
+  const handlePaidAmountBlur = () => {
+    if (paidAmountInput.trim() === '') {
+      setPaidAmountInput('0');
+      setPaidAmount(0);
+    }
+  };
+
   const saveTransaction = () => {
-    if (!canSave) {
+    const normalizedPaidAmount = paidAmountInput.trim() === '' ? 0 : Number(paidAmountInput);
+    if (cart.length === 0 || normalizedPaidAmount < totalWithPpn) {
       setMessage('Pastikan keranjang tidak kosong dan pembayaran cukup.');
       return;
     }
@@ -118,8 +128,8 @@ export default function KasirPage() {
     const transaction: Transaction = {
       id: makeId('trans'),
       total: totalWithPpn,
-      paidAmount,
-      change,
+      paidAmount: normalizedPaidAmount,
+      change: Math.max(0, normalizedPaidAmount - totalWithPpn),
       createdAt: new Date().toISOString(),
       items: transactionItems,
     };
@@ -137,6 +147,7 @@ export default function KasirPage() {
 
     setCart([]);
     setPaidAmount(0);
+    setPaidAmountInput('0');
     setMessage('Transaksi berhasil disimpan.');
   };
 
@@ -246,8 +257,14 @@ export default function KasirPage() {
                 <input
                   type="number"
                   min={0}
-                  value={paidAmount}
-                  onChange={(e) => setPaidAmount(Number(e.target.value))}
+                  value={paidAmountInput}
+                  onChange={(e) => {
+                    setPaidAmountInput(e.target.value);
+                    if (e.target.value !== '') {
+                      setPaidAmount(Number(e.target.value));
+                    }
+                  }}
+                  onBlur={handlePaidAmountBlur}
                   className="w-full rounded-2xl border-2 border-harvest-300 bg-white px-4 py-3 text-right text-lg font-bold text-slate-900 outline-none focus:border-harvest-500 focus:ring-2 focus:ring-harvest-200 shadow-md"
                 />
               </div>

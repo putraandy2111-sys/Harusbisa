@@ -20,6 +20,8 @@ export default function ProductsPage() {
   const [search, setSearch] = useState('');
   const [editing, setEditing] = useState<Product | null>(null);
   const [productForm, setProductForm] = useState<Omit<Product, 'createdAt'>>(initialProduct);
+  const [priceInput, setPriceInput] = useState(initialProduct.price.toString());
+  const [stockInput, setStockInput] = useState(initialProduct.stock.toString());
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -53,15 +55,26 @@ export default function ProductsPage() {
     setProductForm((prev) => ({ ...prev, [field]: value }));
   };
 
+  const handleNumberInputBlur = (field: 'price' | 'stock', value: string, setter: React.Dispatch<React.SetStateAction<string>>) => {
+    if (value.trim() === '') {
+      setter('0');
+      handleChange(field, 0);
+    }
+  };
+
   const handleSave = () => {
     if (!productForm.name.trim()) {
       setError('Nama produk wajib diisi.');
       return;
     }
 
+    const normalizedPrice = priceInput.trim() === '' ? 0 : Number(priceInput);
+    const normalizedStock = stockInput.trim() === '' ? 0 : Number(stockInput);
     const trimmedName = productForm.name.trim();
     const payload: Product = {
       ...productForm,
+      price: normalizedPrice,
+      stock: normalizedStock,
       id: editing ? editing.id : makeId('product'),
       createdAt: editing ? editing.createdAt : new Date().toISOString(),
     };
@@ -74,6 +87,8 @@ export default function ProductsPage() {
     });
 
     setProductForm(initialProduct);
+    setPriceInput(initialProduct.price.toString());
+    setStockInput(initialProduct.stock.toString());
     setEditing(null);
     setError('');
   };
@@ -87,6 +102,8 @@ export default function ProductsPage() {
       stock: product.stock,
       barcode: product.barcode ?? '',
     });
+    setPriceInput(product.price.toString());
+    setStockInput(product.stock.toString());
     setError('');
   };
 
@@ -101,6 +118,8 @@ export default function ProductsPage() {
     setSearch('');
     setEditing(null);
     setProductForm(initialProduct);
+    setPriceInput(initialProduct.price.toString());
+    setStockInput(initialProduct.stock.toString());
   };
 
   return (
@@ -168,8 +187,14 @@ export default function ProductsPage() {
                 <label className="mb-2 block text-sm font-bold text-slate-700">Harga (💰)</label>
                 <input
                   type="number"
-                  value={productForm.price}
-                  onChange={(e) => handleChange('price', Number(e.target.value))}
+                  value={priceInput}
+                  onChange={(e) => {
+                    setPriceInput(e.target.value);
+                    if (e.target.value !== '') {
+                      handleChange('price', Number(e.target.value));
+                    }
+                  }}
+                  onBlur={(e) => handleNumberInputBlur('price', e.target.value, setPriceInput)}
                   className="w-full rounded-2xl border-2 border-harvest-200 bg-harvest-50 px-4 py-3 text-slate-900 outline-none transition-all duration-300 focus:border-harvest-500 focus:ring-2 focus:ring-harvest-200 shadow-md"
                 />
               </div>
@@ -177,8 +202,14 @@ export default function ProductsPage() {
                 <label className="mb-2 block text-sm font-bold text-slate-700">Stok (📦)</label>
                 <input
                   type="number"
-                  value={productForm.stock}
-                  onChange={(e) => handleChange('stock', Number(e.target.value))}
+                  value={stockInput}
+                  onChange={(e) => {
+                    setStockInput(e.target.value);
+                    if (e.target.value !== '') {
+                      handleChange('stock', Number(e.target.value));
+                    }
+                  }}
+                  onBlur={(e) => handleNumberInputBlur('stock', e.target.value, setStockInput)}
                   className="w-full rounded-2xl border-2 border-harvest-200 bg-harvest-50 px-4 py-3 text-slate-900 outline-none transition-all duration-300 focus:border-harvest-500 focus:ring-2 focus:ring-harvest-200 shadow-md"
                 />
               </div>
