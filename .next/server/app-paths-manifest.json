@@ -1,7 +1,0 @@
-{
-  "/page": "app/page.js",
-  "/kasir/page": "app/kasir/page.js",
-  "/products/page": "app/products/page.js",
-  "/riwayat/page": "app/riwayat/page.js",
-  "/login/page": "app/login/page.js"
-}
