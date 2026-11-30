@@ -1,15 +1,15 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import Navbar from '../components/Navbar';
+import useRequireAuth from '../components/useRequireAuth';
 import { loadStorage, saveStorage, saveStorageSafe } from '../../lib/storage';
-import { DEFAULT_PRODUCTS, SESSION_KEY } from '../../lib/constants';
+import { DEFAULT_PRODUCTS } from '../../lib/constants';
 import { CartItem, Product, Transaction, TransactionItem } from '../../lib/types';
 import { formatPrice, makeId } from '../../lib/helpers';
 
 export default function KasirPage() {
-  const router = useRouter();
+  const isAuthorized = useRequireAuth();
   const [products, setProducts] = useState<Product[]>([]);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [paidAmount, setPaidAmount] = useState(0);
@@ -17,16 +17,12 @@ export default function KasirPage() {
   const [message, setMessage] = useState('');
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    if (window.localStorage.getItem(SESSION_KEY) !== 'active') {
-      router.replace('/login');
-      return;
-    }
+    if (!isAuthorized) return;
 
     const loadedProducts = loadStorage<Product[]>('harvestmoon-products', DEFAULT_PRODUCTS);
     // If storage exists but is an empty array, fall back to default demo products
     setProducts(loadedProducts && loadedProducts.length > 0 ? loadedProducts : DEFAULT_PRODUCTS);
-  }, [router]);
+  }, [isAuthorized]);
 
   useEffect(() => {
     if (products.length > 0) {
@@ -151,8 +147,16 @@ export default function KasirPage() {
     setMessage('Transaksi berhasil disimpan.');
   };
 
+  if (!isAuthorized) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-harvest-50 text-slate-600">
+        <p role="status" className="rounded-xl bg-white px-5 py-3 shadow-sm">Memeriksa sesi...</p>
+      </main>
+    );
+  }
+
   return (
-    <main className="min-h-screen bg-gradient-to-br from-white via-harvest-50 to-harvest-100 py-10 text-slate-900">
+    <main className="page-enter min-h-screen bg-gradient-to-br from-white via-harvest-50 to-harvest-100 py-10 text-slate-900">
       <Navbar />
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="mb-6 rounded-3xl border-2 border-harvest-300 bg-gradient-to-r from-harvest-50 to-white p-6 shadow-lg">
@@ -185,7 +189,7 @@ export default function KasirPage() {
                     className={`rounded-2xl px-4 py-3 text-sm font-bold transition-all duration-300 shadow-md ${
                       product.stock === 0
                         ? 'bg-slate-300 text-slate-500 cursor-not-allowed'
-                        : 'bg-gradient-to-r from-harvest-500 to-harvest-600 text-white hover:from-harvest-600 hover:to-harvest-700 hover:shadow-lg hover:scale-105'
+                        : 'bg-gradient-to-r from-harvest-500 to-harvest-600 text-white hover:from-harvest-600 hover:to-harvest-700 hover:shadow-lg'
                     }`}
                   >
                     {product.stock === 0 ? '❌ Habis' : '✅ Tambah'}
@@ -204,7 +208,7 @@ export default function KasirPage() {
                 </div>
               ) : (
                 cart.map((item) => (
-                  <div key={item.productId} className="rounded-3xl border-2 border-harvest-100 bg-gradient-to-br from-harvest-50 to-white p-4 shadow-md hover:shadow-lg transition-all duration-300">
+                  <div key={item.productId} className="cart-item-enter rounded-3xl border-2 border-harvest-100 bg-gradient-to-br from-harvest-50 to-white p-4 shadow-md hover:shadow-lg transition-all duration-300">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                       <div>
                         <p className="font-bold text-slate-900">{item.productName}</p>
@@ -277,7 +281,7 @@ export default function KasirPage() {
                 disabled={!canSave}
                 className={`w-full rounded-2xl px-4 py-3 text-sm font-bold transition-all duration-300 shadow-md ${
                   canSave
-                    ? 'bg-gradient-to-r from-green-500 to-harvest-500 text-white hover:from-green-600 hover:to-harvest-600 hover:shadow-lg hover:scale-105'
+                    ? 'bg-gradient-to-r from-green-500 to-harvest-500 text-white hover:from-green-600 hover:to-harvest-600 hover:shadow-lg'
                     : 'bg-slate-300 text-slate-500 cursor-not-allowed'
                 }`}
               >

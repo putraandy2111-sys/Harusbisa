@@ -26,16 +26,58 @@ input,
 select,
 textarea {
   font: inherit;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+button {
+  transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+input,
+select,
+textarea {
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.transition-all {
+  transition-duration: 180ms;
 }
 
 button:active {
-  transform: scale(0.98);
+  transform: scale(0.99);
 }
 
 input:focus,
 select:focus,
 textarea:focus {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 20px rgba(83, 179, 70, 0.15);
+  box-shadow: 0 0 0 3px rgba(83, 179, 70, 0.12);
+}
+
+.page-enter {
+  animation: page-enter 180ms ease-out both;
+}
+
+.cart-item-enter {
+  animation: page-enter 160ms ease-out both;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

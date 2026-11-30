@@ -6,6 +6,14 @@ import { DEMO_USER, SESSION_KEY } from '../../lib/constants';
 import Navbar from '../components/Navbar';
 import supabase from '../../lib/supabaseClient';
 
+function getRedirectPath() {
+  const requestedPath = new URLSearchParams(window.location.search).get('next');
+  if (requestedPath === '/kasir' || requestedPath === '/products' || requestedPath === '/riwayat') {
+    return requestedPath;
+  }
+  return '/kasir';
+}
+
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -15,7 +23,7 @@ export default function LoginPage() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (window.localStorage.getItem(SESSION_KEY) === 'active') {
-      router.replace('/kasir');
+      router.replace(getRedirectPath());
     }
   }, [router]);
 
@@ -33,8 +41,8 @@ export default function LoginPage() {
         // fallback to demo user if credentials match
         if (email.trim() === DEMO_USER.email && password === DEMO_USER.password) {
           window.localStorage.setItem(SESSION_KEY, 'active');
-          setMessage('Login demo berhasil. Mengarahkan ke halaman kasir...');
-          setTimeout(() => router.push('/kasir'), 300);
+          setMessage('Login demo berhasil. Mengarahkan ke halaman tujuan...');
+          setTimeout(() => router.push(getRedirectPath()), 300);
           return;
         }
 
@@ -44,18 +52,18 @@ export default function LoginPage() {
 
       // on success
       window.localStorage.setItem(SESSION_KEY, 'active');
-      setMessage('Login berhasil. Mengarahkan ke halaman kasir...');
-      setTimeout(() => router.push('/kasir'), 300);
+      setMessage('Login berhasil. Mengarahkan ke halaman tujuan...');
+      setTimeout(() => router.push(getRedirectPath()), 300);
     } catch (err: any) {
       setMessage('Terjadi kesalahan saat login. Gunakan akun demo.');
     }
   };
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-harvest-50 via-white to-harvest-100 text-slate-900">
+    <main className="page-enter min-h-screen bg-gradient-to-br from-harvest-50 via-white to-harvest-100 text-slate-900">
       <Navbar />
       <div className="mx-auto flex min-h-[calc(100vh-88px)] max-w-lg items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
-        <div className="w-full rounded-3xl border-2 border-harvest-300 bg-white p-8 shadow-2xl">
+        <div className="w-full rounded-2xl border border-harvest-200 bg-white p-8 shadow-xl">
           <div className="mb-8 text-center">
             <h1 className="text-4xl font-bold text-harvest-700">🌾 HarvestMoon</h1>
             <p className="mt-2 text-sm text-slate-500">Login untuk melanjutkan</p>

@@ -2,9 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { loadStorage, saveStorage, saveStorageSafe } from '../../lib/storage';
-import { DEFAULT_PRODUCTS, SESSION_KEY } from '../../lib/constants';
+import { DEFAULT_PRODUCTS } from '../../lib/constants';
 import { Product } from '../../lib/types';
 import Navbar from '../components/Navbar';
+import useRequireAuth from '../components/useRequireAuth';
 import { makeId, formatPrice } from '../../lib/helpers';
 
 const initialProduct: Omit<Product, 'createdAt'> = {
@@ -16,6 +17,7 @@ const initialProduct: Omit<Product, 'createdAt'> = {
 };
 
 export default function ProductsPage() {
+  const isAuthorized = useRequireAuth();
   const [products, setProducts] = useState<Product[]>([]);
   const [search, setSearch] = useState('');
   const [editing, setEditing] = useState<Product | null>(null);
@@ -25,15 +27,11 @@ export default function ProductsPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    if (window.localStorage.getItem(SESSION_KEY) !== 'active') {
-      window.location.href = '/login';
-      return;
-    }
+    if (!isAuthorized) return;
 
     const loaded = loadStorage<Product[]>('harvestmoon-products', DEFAULT_PRODUCTS);
     setProducts(loaded);
-  }, []);
+  }, [isAuthorized]);
 
 
 
@@ -122,8 +120,16 @@ export default function ProductsPage() {
     setStockInput(initialProduct.stock.toString());
   };
 
+  if (!isAuthorized) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-harvest-50 text-slate-600">
+        <p role="status" className="rounded-xl bg-white px-5 py-3 shadow-sm">Memeriksa sesi...</p>
+      </main>
+    );
+  }
+
   return (
-    <main className="min-h-screen bg-gradient-to-br from-white via-harvest-50 to-harvest-100 text-slate-900">
+    <main className="page-enter min-h-screen bg-gradient-to-br from-white via-harvest-50 to-harvest-100 text-slate-900">
       <Navbar />
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="mb-6 rounded-3xl border-2 border-harvest-300 bg-gradient-to-r from-harvest-50 to-white p-6 shadow-lg">

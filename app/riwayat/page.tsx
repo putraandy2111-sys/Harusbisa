@@ -2,27 +2,32 @@
 
 import { useEffect, useState } from 'react';
 import { loadStorage } from '../../lib/storage';
-import { SESSION_KEY } from '../../lib/constants';
 import { Transaction } from '../../lib/types';
 import Navbar from '../components/Navbar';
+import useRequireAuth from '../components/useRequireAuth';
 import { formatDateTime, formatPrice } from '../../lib/helpers';
 
 export default function RiwayatPage() {
+  const isAuthorized = useRequireAuth();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    if (window.localStorage.getItem(SESSION_KEY) !== 'active') {
-      window.location.href = '/login';
-      return;
-    }
+    if (!isAuthorized) return;
 
     const loaded = loadStorage<Transaction[]>('harvestmoon-transactions', []);
     setTransactions(loaded);
-  }, []);
+  }, [isAuthorized]);
+
+  if (!isAuthorized) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-harvest-50 text-slate-600">
+        <p role="status" className="rounded-xl bg-white px-5 py-3 shadow-sm">Memeriksa sesi...</p>
+      </main>
+    );
+  }
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-white via-harvest-50 to-harvest-100 text-slate-900">
+    <main className="page-enter min-h-screen bg-gradient-to-br from-white via-harvest-50 to-harvest-100 text-slate-900">
       <Navbar />
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="rounded-3xl border-2 border-harvest-300 bg-gradient-to-r from-harvest-50 to-white p-6 shadow-lg">

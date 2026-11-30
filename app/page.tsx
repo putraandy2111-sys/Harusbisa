@@ -8,9 +8,9 @@ const menu = [
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-gradient-to-br from-white via-harvest-50 to-harvest-100 text-slate-900 pt-10 pb-20">
+    <main className="page-enter min-h-screen bg-gradient-to-br from-white via-harvest-50 to-harvest-100 text-slate-900 pt-10 pb-20">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <div className="rounded-3xl border-2 border-harvest-300 bg-gradient-to-br from-harvest-50 to-white p-8 shadow-2xl">
+        <div className="rounded-2xl border border-harvest-200 bg-gradient-to-br from-harvest-50 to-white p-8 shadow-xl">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <div className="flex items-center gap-4 text-harvest-700">
@@ -28,18 +28,18 @@ export default function Home() {
             </div>
             <div className="grid w-full gap-3 sm:grid-cols-3 lg:w-auto">
               {menu.map((item) => (
-                <Link key={item.href} href={item.href} className="rounded-2xl bg-gradient-to-br from-harvest-400 to-harvest-500 px-5 py-4 text-center text-sm font-bold text-white shadow-lg hover:shadow-2xl hover:scale-105 transition-all duration-300 hover:from-harvest-500 hover:to-harvest-600">
+                <Link key={item.href} href={item.href} className="rounded-xl bg-harvest-600 px-5 py-4 text-center text-sm font-bold text-white shadow-md transition-all duration-200 hover:bg-harvest-700 hover:shadow-lg">
                   <span className="text-lg">{item.icon}</span> {item.label}
                 </Link>
               ))}
             </div>
           </div>
           <div className="mt-10 grid gap-5 rounded-3xl bg-white p-8 shadow-lg sm:grid-cols-2">
-            <div className="rounded-3xl border-2 border-harvest-100 bg-gradient-to-br from-harvest-50 to-white p-6 shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300">
+            <div className="rounded-2xl border border-harvest-100 bg-harvest-50 p-6 shadow-sm transition-all duration-200 hover:shadow-md">
               <h2 className="text-2xl font-bold text-harvest-700">🚀 Mudah Digunakan</h2>
               <p className="mt-3 text-slate-700">Navigasi cepat, tampilan bersih, dan fokus ke alur kasir sehingga transaksi dapat berjalan lancar tanpa hambatan.</p>
             </div>
-            <div className="rounded-3xl border-2 border-harvest-100 bg-gradient-to-br from-harvest-50 to-white p-6 shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300">
+            <div className="rounded-2xl border border-harvest-100 bg-harvest-50 p-6 shadow-sm transition-all duration-200 hover:shadow-md">
               <h2 className="text-2xl font-bold text-harvest-700">📈 Produk, Stok & Riwayat</h2>
               <p className="mt-3 text-slate-700">Kelola produk dan stok, simpan transaksi otomatis, lalu lihat riwayat penjualan kapan saja dengan detail lengkap.</p>
             </div>
